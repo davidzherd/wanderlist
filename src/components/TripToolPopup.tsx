@@ -28,6 +28,8 @@ import { useIsMobile } from '../hooks/useIsMobile'
 import { parseCoordinatePair } from '../utils/coordinates'
 import { ClipboardImageError, imageFromPasteEvent, isValidImageUrl, readClipboardImage } from '../utils/clipboardImage'
 import { BottomSheet, SheetPicker } from './BottomSheet'
+import { CountryInput } from './CountryInput'
+import { canonicalCountryName } from '../data/countries'
 
 const inputClass =
   'w-full rounded-lg border border-black/10 bg-white/60 px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-harbor dark:border-white/10 dark:bg-black/30 dark:text-mist-light dark:placeholder:text-mist-light/40'
@@ -188,6 +190,8 @@ function LocationForm({
   }
   const { field: arrivalTimeField } = useController({ name: 'arrivalTime', control: form.control })
   const { field: currencyField } = useController({ name: 'currency', control: form.control })
+  const { field: countryField } = useController({ name: 'country', control: form.control })
+  const countryInputId = useId()
   useToolDraftPersistence(draftKind, form.watch)
 
   const [placeQuery, setPlaceQuery] = useState('')
@@ -198,7 +202,7 @@ function LocationForm({
   // stop can feed travel estimates, just like a bucket-list location.
   const handleSelectPlace = (result: NominatimResult) => {
     const shortName = result.display_name.split(',')[0]
-    const country = result.address?.country ?? result.display_name.split(',').pop()?.trim() ?? ''
+    const country = canonicalCountryName(result.address?.country ?? result.display_name.split(',').pop(), result.address?.country_code)
     form.setValue('name', shortName, { shouldValidate: true })
     form.setValue('country', country)
     form.setValue('latitude', Number(result.lat))
@@ -270,10 +274,19 @@ function LocationForm({
         {form.formState.errors.name && <p className={errorClass}>{form.formState.errors.name.message}</p>}
       </div>
       <div>
-        <label className="block">
-          <span className={labelClass}>Country</span>
-          <input type="text" {...form.register('country')} className={inputClass} />
+        {/* The suggestion list must sit outside the <label> (see CountryInput). */}
+        <label htmlFor={countryInputId} className={labelClass}>
+          Country
         </label>
+        <CountryInput
+          id={countryInputId}
+          name={countryField.name}
+          value={countryField.value ?? ''}
+          onChange={countryField.onChange}
+          onBlur={countryField.onBlur}
+          inputRef={countryField.ref}
+          className={inputClass}
+        />
       </div>
       {/* Coordinates come from the place search; only power users need to touch them, so they live behind "Advanced"
           (opened automatically if they fail validation). */}

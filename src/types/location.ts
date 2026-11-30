@@ -75,6 +75,8 @@ export const NominatimResultSchema = z.object({
   address: z
     .object({
       country: z.string().optional(),
+      // ISO 3166-1 alpha-2, lower case — maps the (often local-language) `country` to src/data/countries.ts.
+      country_code: z.string().optional(),
     })
     .optional(),
 })
@@ -88,6 +90,7 @@ export const NominatimReverseResultSchema = z.object({
   address: z
     .object({
       country: z.string().optional(),
+      country_code: z.string().optional(),
       city: z.string().optional(),
       town: z.string().optional(),
       village: z.string().optional(),

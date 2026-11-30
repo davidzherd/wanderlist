@@ -1,5 +1,6 @@
 import { NominatimResultsSchema, NominatimReverseResultSchema, type NominatimResult } from '../types/location'
 import { ApiError } from './client'
+import { canonicalCountryName } from '../data/countries'
 
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search'
 const NOMINATIM_REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse'
@@ -61,5 +62,5 @@ export async function reverseGeocode(latitude: number, longitude: number): Promi
     address?.county ||
     address?.state ||
     display_name.split(',')[0].trim()
-  return { name: placeName, country: address?.country ?? '' }
+  return { name: placeName, country: canonicalCountryName(address?.country, address?.country_code) }
 }

@@ -20,6 +20,8 @@ import {
 import type { ToastType } from '../context/NotificationContext'
 import { StarRatingInput } from './StarRatingInput'
 import { TagInput } from './TagInput'
+import { CountryInput } from './CountryInput'
+import { canonicalCountryName } from '../data/countries'
 import { LocationImage } from './LocationImage'
 import { BottomSheet } from './BottomSheet'
 import { useIsMobile } from '../hooks/useIsMobile'
@@ -220,6 +222,8 @@ export function AddLocationPopup({ onClose, pushToast, location, prefill, onAdde
   const { field: priorityField } = useController({ name: 'priority', control })
   const { field: imagesField } = useController({ name: 'images', control })
   const { field: tagsField } = useController({ name: 'tags', control })
+  const { field: countryField } = useController({ name: 'country', control })
+  const countryInputId = useId()
   const { field: colorField } = useController({ name: 'color', control })
   const { field: emojiField } = useController({ name: 'emoji', control })
   const { field: iconField } = useController({ name: 'icon', control })
@@ -353,9 +357,11 @@ export function AddLocationPopup({ onClose, pushToast, location, prefill, onAdde
   const handleSelectResult = (result: NominatimResult) => {
     const shortName = result.display_name.split(',')[0]
     setValue('name', shortName, { shouldValidate: true })
-    setValue('country', result.address?.country ?? result.display_name.split(',').pop()?.trim() ?? '', {
-      shouldValidate: true,
-    })
+    setValue(
+      'country',
+      canonicalCountryName(result.address?.country ?? result.display_name.split(',').pop(), result.address?.country_code),
+      { shouldValidate: true },
+    )
     setValue('latitude', Number(result.lat), { shouldValidate: true })
     setValue('longitude', Number(result.lon), { shouldValidate: true })
     setResults([])
@@ -764,9 +770,25 @@ export function AddLocationPopup({ onClose, pushToast, location, prefill, onAdde
                 <Field label="Name" error={errors.name?.message}>
                   <input type="text" {...register('name')} className={inputClass} />
                 </Field>
-                <Field label="Country" error={errors.country?.message}>
-                  <input type="text" {...register('country')} className={inputClass} />
-                </Field>
+                {/* Not wrapped in <Field>: the suggestion list must sit outside the <label> (see CountryInput). */}
+                <div>
+                  <label htmlFor={countryInputId} className="mb-1 block text-xs font-medium text-ink/70 dark:text-mist-light/70">
+                    Country
+                  </label>
+                  <CountryInput
+                    id={countryInputId}
+                    name={countryField.name}
+                    value={countryField.value ?? ''}
+                    onChange={countryField.onChange}
+                    onBlur={countryField.onBlur}
+                    inputRef={countryField.ref}
+                    invalid={Boolean(errors.country)}
+                    className={inputClass}
+                  />
+                  {errors.country?.message && (
+                    <span className="mt-1 block text-xs text-red-600 dark:text-red-400">{errors.country.message}</span>
+                  )}
+                </div>
               </div>
             </AccordionSection>
 

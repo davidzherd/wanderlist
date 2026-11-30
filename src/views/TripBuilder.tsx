@@ -73,6 +73,7 @@ import { TagChips } from '../components/TagChips'
 import { useNotifications } from '../context/NotificationContext'
 import { useSettings } from '../context/SettingsContext'
 import { useExchangeRates } from '../hooks/useExchangeRates'
+import { canonicalCountryName } from '../data/countries'
 
 const inputClass =
   'w-full rounded-lg border border-black/10 bg-white/60 px-3 py-2 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-harbor dark:border-white/10 dark:bg-black/30 dark:text-mist-light dark:placeholder:text-mist-light/40'
@@ -810,7 +811,7 @@ export function TripBuilderView() {
       if (match) {
         latitude = Number(match.lat)
         longitude = Number(match.lon)
-        if (!country) country = match.address?.country ?? match.display_name.split(',').pop()?.trim() ?? ''
+        if (!country) country = canonicalCountryName(match.address?.country ?? match.display_name.split(',').pop(), match.address?.country_code)
       }
 
       const created = await addLocation({
