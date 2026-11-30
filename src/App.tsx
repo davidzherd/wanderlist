@@ -9,6 +9,7 @@ import { AuthView } from './views/Auth'
 import { HomeMapView } from './views/HomeMap'
 import { TripBuilderView } from './views/TripBuilder'
 import { SettingsView } from './views/Settings'
+import { DiscoveredView } from './views/Discovered'
 
 export default function App() {
   return (
@@ -35,6 +36,16 @@ export default function App() {
                   <ProtectedRoute>
                     <Layout>
                       <TripBuilderView />
+                    </Layout>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/discovered"
+                element={
+                  <ProtectedRoute>
+                    <Layout>
+                      <DiscoveredView />
                     </Layout>
                   </ProtectedRoute>
                 }

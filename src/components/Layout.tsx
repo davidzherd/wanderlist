@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Map, Luggage, Moon, Sun, LogOut, Settings } from 'lucide-react'
+import { Map, Luggage, Binoculars, Moon, Sun, LogOut, Settings } from 'lucide-react'
 import { Logo } from './Logo'
 import { SessionExpiredModal } from './SessionExpiredModal'
 import { useAuth } from '../context/AuthContext'
@@ -10,6 +10,7 @@ import { useTheme } from '../hooks/useTheme'
 const NAV_ITEMS = [
   { to: '/map', label: 'Map', icon: Map, end: true },
   { to: '/trips', label: 'Trips', icon: Luggage, end: false },
+  { to: '/discovered', label: 'Discovered', icon: Binoculars, end: true },
 ]
 
 interface LayoutProps {
